@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Index Reader</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#8f171c"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="fonts/fonts.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#151314);--ink:light-dark(#1b1718,#f1ebea);--soft:light-dark(#625a5b,#b3a8a8);--line:light-dark(#ddd6d5,#3a3435);--tint:light-dark(#f5efee,#231f20);--red:light-dark(#a81e22,#ff8f86);--band:#8f171c;--read:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+button,select,input{font:inherit;font-size:16px;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:0 12px}
+button{cursor:pointer}button:disabled{opacity:.45}:focus-visible{outline:3px solid var(--red);outline-offset:2px}a{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:12px 16px 0}
+.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{font:700 26px/1.05 "Gentium Book Plus",serif;margin:0}
+#q{flex:1 1 220px;background:#fff;color:#1b1718;border:0}
+#tabs{display:flex;overflow-x:auto;gap:4px;margin-top:10px}#tabs button{flex:none;background:none;border:0;border-radius:6px 6px 0 0;color:#fff;padding:0 14px}
+#tabs [aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}#dev{background:none;color:#fff;border-color:#ffffff80}header :focus-visible{outline-color:#fff;outline-offset:-3px}
+</style>
+<header><div class="top"><h1>Index Reader</h1><input id="q" type="search" placeholder="Search every index" aria-label="Search"><button id="dev">Updates</button></div>
+<div id="tabs" role="group" aria-label="Choose an index"></div></header>
+<style>
+main{display:grid;grid-template-columns:minmax(300px,38%) minmax(0,1fr);min-height:0}
+#left{display:grid;grid-template-rows:auto auto minmax(0,1fr);border-right:1px solid var(--line);min-height:0}
+#filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 8px}#filters select{width:100%}
+#count{margin:0;padding:0 16px 8px;color:var(--soft);font-size:15px}#list{overflow-y:auto;overscroll-behavior:contain}
+.row{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:11px 16px;line-height:1.3}
+.row[aria-current=true]{background:var(--tint)}.row b{display:block;font:400 18px/1.25 "Gentium Book Plus",serif;overflow-wrap:anywhere}.row small{font-size:14px;color:var(--soft)}
+#more{margin:12px 16px 32px}
+#pane{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+#bar{position:sticky;top:0;background:var(--bg);display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--line);z-index:1}#back{display:none}
+#entry{padding:22px 20px 64px;max-width:760px;font:var(--read)/1.6 "Gentium Book Plus","Noto Naskh Arabic",serif;overflow-wrap:anywhere}
+#entry h2{font-size:1.7em;line-height:1.12;margin:4px 0 12px;font-weight:700}#entry h3{font:700 .95em/1.3 "Alegreya Sans",sans-serif;margin:26px 0 6px}#entry p{margin:8px 0}
+.meta,.n{font-family:"Alegreya Sans",sans-serif;color:var(--soft);font-size:.9em;line-height:1.45}
+.warn{font-family:"Alegreya Sans",sans-serif;color:var(--red);font-weight:500;font-size:.92em}
+blockquote{margin:8px 0;padding:14px 16px;background:var(--tint);border-radius:6px;white-space:pre-line}
+[lang=ar]{font-family:"Noto Naskh Arabic",serif;font-size:1.12em;line-height:1.95}
+#entry ul{list-style:none;margin:0;padding:0}#entry li{padding:7px 0;border-top:1px solid var(--line)}.t{display:grid;grid-template-columns:4.6em 1fr}.t a{font-variant-numeric:tabular-nums}
+figure{margin:14px 0}figure img{max-width:100%;max-height:60vh;border-radius:4px}mark{background:light-dark(#ffd9d4,#6b2023);color:inherit}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#left{border:0}#pane{display:none}.open #left{display:none}.open #pane{display:block}#back{display:block}.open header{display:none}#bar{padding-inline:12px}}
+</style>
+<main><section id="left" aria-label="Entries"><div id="filters">
+<select id="theme" aria-label="Theme or topic"></select><select id="kind" aria-label="Kind"></select>
+<select id="check" aria-label="Status"><option value="">Any status</option><option value="ok">Source read</option><option value="todo">Needs checking</option><option value="notes">Has timestamps</option><option value="saved">Saved by me</option></select>
+<select id="sort" aria-label="Order"><option value="old">Oldest first</option><option value="new">Newest first</option><option value="added">Recently added</option></select></div>
+<p id="count" role="status">Opening the indexes…</p><div id="list"></div></section>
+<section id="pane" aria-label="Entry"><div id="bar"><button id="back">Back</button><button id="prev">Previous</button><button id="next">Next</button><button id="save" aria-pressed="false">Save</button><button id="copy">Copy citation</button><button id="small" aria-label="Smaller text">A−</button><button id="big" aria-label="Larger text">A+</button></div><article id="entry"></article></section></main>
+<style>
+dialog{border:0;border-radius:10px;padding:22px;width:min(560px,calc(100vw - 24px));max-height:90vh;background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}
+dialog h2{font:700 24px/1.15 "Gentium Book Plus",serif;margin:0 0 10px}dialog p{margin:10px 0}#code{width:100%;height:92px;font:15px/1.4 monospace;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--tint);color:inherit;resize:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+<dialog id="panel"><h2 id="ph"></h2><p id="pm" role="status"></p><div id="setup"><p>This tablet's device code:</p><textarea id="code" readonly aria-label="Device code"></textarea><p class="n">The code can only lock data for this tablet, so it is safe to share. The key that unlocks it never leaves the tablet. Clearing Chrome's data for this site removes the key, and you would then set up again with a new code.</p></div>
+<div class="acts"><button id="ccopy">Copy device code</button><button id="check2">Check for updates</button><button id="inst" hidden>Install app</button><button id="pclose">Close</button></div></dialog>
+<script src="app.js"></script></body></html>
